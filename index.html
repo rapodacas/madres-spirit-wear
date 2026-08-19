@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Madres Spirit Wear Order</title>
+<style>
+  :root{ --navy:#1b2340; --orange:#f5a623; --cream:#f4efe6; --ink:#1c2430; --line:#e3d9c6; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--cream);color:var(--ink);font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;line-height:1.5}
+  .wrap{max-width:560px;margin:0 auto;padding:0 0 140px}
+  header{background:var(--navy);color:#fff;padding:18px 20px}
+  header .k{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--orange);font-weight:700}
+  header h1{margin:2px 0 0;font-size:24px}
+  .hero img{width:100%;display:block}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;margin:16px;padding:16px}
+  .prices{font-size:14px;color:#5a5346;margin:6px 16px 0}
+  label{display:block;font-weight:700;margin:14px 0 4px;font-size:15px}
+  .hint{font-weight:400;color:#6b6355;font-size:13px}
+  select,input[type=text]{width:100%;padding:11px 12px;border:1px solid #c9bfa9;border-radius:9px;font-size:16px;background:#fff}
+  .row{display:flex;gap:10px}.row>div{flex:1}
+  .base{display:flex;justify-content:space-between;background:#fff7ea;border:1px solid #f3e2c0;border-radius:9px;padding:10px 12px;font-size:15px;font-weight:600}
+  .hidden{display:none}
+  .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);box-shadow:0 -2px 12px rgba(0,0,0,.08)}
+  .bar .in{max-width:560px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:12px}
+  .total{font-size:15px;color:#5a5346}.total b{font-size:26px;color:var(--navy);display:block;line-height:1}
+  .btn{flex:1;background:var(--navy);color:#fff;border:none;border-radius:10px;padding:14px;font-size:16px;font-weight:800;cursor:pointer}
+  .btn:disabled{opacity:.5}
+  .venmo{display:block;text-align:center;background:#008CFF;color:#fff;padding:16px;border-radius:12px;text-decoration:none;font-weight:800;font-size:18px;margin-top:10px}
+  .ok{text-align:center;padding:8px}
+  .ok .big{font-size:22px;font-weight:800;margin:6px 0}
+  .sum{background:#fff7ea;border:1px solid #f3e2c0;border-radius:10px;padding:12px;text-align:left;font-size:15px;margin:12px 0}
+  .muted{color:#6b6355;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><div class="k">The Madres 14U</div><h1>Spirit Wear Order 🖤🧡</h1></header>
+  <div class="hero"><img src="uniform.png" alt="Madres uniform" onerror="this.style.display='none'"></div>
+  <p class="prices"><b>Prices:</b> Player jersey $40 · Hoodie $55 · Parent jersey $40 · Parent hoodie $55. Pick your items — your total updates below. Then tap to pay by Venmo.</p>
+
+  <div id="orderCard" class="card">
+    <label>Select your daughter <span class="hint">(her jersey # &amp; name are already set)</span></label>
+    <select id="player"><option value="">— choose —</option></select>
+
+    <div class="base" style="margin-top:14px"><span>Player jersey (every player)</span><span>$40</span></div>
+
+    <label>Player hoodie <span class="hint">— $55</span></label>
+    <select id="phoodie">
+      <option value="No hoodie">No hoodie</option>
+      <option>Youth S</option><option>Youth M</option><option>Youth L</option>
+      <option>Adult S</option><option>Adult M</option><option>Adult L</option><option>Adult XL</option>
+    </select>
+    <div id="phoodieNameWrap" class="hidden"><label>Name on player hoodie <span class="hint">(optional — defaults to last name)</span></label><input type="text" id="phoodieName"></div>
+
+    <label>Parent jerseys <span class="hint">— $40 each</span></label>
+    <select id="pjersey"><option value="0">0</option><option value="1">1</option><option value="2">2</option></select>
+    <div id="pjWrap" class="hidden"><label>Parent jersey details <span class="hint">(size, number, name for each)</span></label><input type="text" id="pjDetails" placeholder="e.g. Adult L, #12, GARCIA"></div>
+
+    <label>Parent hoodies <span class="hint">— $55 each</span></label>
+    <select id="phood"><option value="0">0</option><option value="1">1</option><option value="2">2</option></select>
+    <div id="phWrap" class="hidden">
+      <label>Parent hoodie size(s)</label><input type="text" id="phSizes" placeholder="e.g. Adult M, Adult L">
+      <label>Name(s) on parent hoodie <span class="hint">(optional)</span></label><input type="text" id="phName">
+    </div>
+
+    <label>Your name + best cell <span class="hint">(optional)</span></label>
+    <input type="text" id="contact">
+  </div>
+
+  <div id="doneCard" class="card ok hidden">
+    <div style="font-size:34px">✅</div>
+    <div class="big">Order received!</div>
+    <div class="sum" id="summary"></div>
+    <a id="venmoBtn" class="venmo" href="#">Pay to Raoul on Venmo →</a>
+    <p class="muted">Opens Venmo with the amount &amp; your daughter's name pre-filled (tap on your phone). Cash works at practice too. You can close this page.</p>
+  </div>
+</div>
+
+<div class="bar" id="bar">
+  <div class="in">
+    <div class="total">Total<b id="totalTxt">$40</b></div>
+    <button class="btn" id="submit">Submit Order</button>
+  </div>
+</div>
+
+<script>
+const FORM="https://docs.google.com/forms/d/e/1FAIpQLSdOry32DpRN64D6NtzfmlFesmWDPS0bfrURyLsyLsjFgIhl2g/formResponse";
+const E={player:"entry.688917336",phoodie:"entry.2021573965",phoodieName:"entry.2058183388",pjersey:"entry.813108965",pjDetails:"entry.321769882",phood:"entry.1906441886",phSizes:"entry.527463872",phName:"entry.767729804",total:"entry.944310713",contact:"entry.2114842087"};
+const PLAYERS=["Alannah Argüello — #19","Alexis Berggren — #24","Carlee Eagleton — #14","Dalilah Lopez Zarate — #7","Elise Resendiz — #17","Ileiana Aguilar — #11","Juliet (Jules) Apodaca — #13","Kandace Grill — #79","Noshla Turner — #10","Penelope Cuevas — #12","Samantha Mendoza — #3","Tavyn Green — #22","Uushla Turner — #6"];
+const $=id=>document.getElementById(id);
+PLAYERS.forEach(p=>{const o=document.createElement("option");o.value=p;o.textContent=p;$("player").appendChild(o);});
+
+function calc(){
+  let t=40; // player jersey
+  if($("phoodie").value!=="No hoodie") t+=55;
+  t+=40*parseInt($("pjersey").value||"0",10);
+  t+=55*parseInt($("phood").value||"0",10);
+  return t;
+}
+function refresh(){
+  $("phoodieNameWrap").classList.toggle("hidden",$("phoodie").value==="No hoodie");
+  $("pjWrap").classList.toggle("hidden",$("pjersey").value==="0");
+  $("phWrap").classList.toggle("hidden",$("phood").value==="0");
+  $("totalTxt").textContent="$"+calc();
+}
+["player","phoodie","pjersey","phood"].forEach(id=>$(id).addEventListener("change",refresh));
+refresh();
+
+function post(data){
+  return new Promise(res=>{
+    let ifr=document.getElementById("gf");
+    if(!ifr){ifr=document.createElement("iframe");ifr.id="gf";ifr.name="gf";ifr.style.display="none";document.body.appendChild(ifr);}
+    const f=document.createElement("form");f.action=FORM;f.method="POST";f.target="gf";
+    Object.entries(data).forEach(([k,v])=>{const i=document.createElement("input");i.type="hidden";i.name=k;i.value=v;f.appendChild(i);});
+    document.body.appendChild(f);f.submit();setTimeout(()=>res(true),1200);
+  });
+}
+
+$("submit").addEventListener("click",async()=>{
+  if(!$("player").value){alert("Please select your daughter first.");return;}
+  const total=calc();
+  const daughter=$("player").value;
+  $("submit").disabled=true;$("submit").textContent="Submitting…";
+  const data={};
+  data[E.player]=daughter;
+  data[E.phoodie]=$("phoodie").value;
+  data[E.phoodieName]=$("phoodieName").value;
+  data[E.pjersey]=$("pjersey").value;
+  data[E.pjDetails]=$("pjDetails").value;
+  data[E.phood]=$("phood").value;
+  data[E.phSizes]=$("phSizes").value;
+  data[E.phName]=$("phName").value;
+  data[E.total]="$"+total;
+  data[E.contact]=$("contact").value;
+  await post(data);
+  // build confirmation
+  const parts=["Player jersey — $40"];
+  if($("phoodie").value!=="No hoodie")parts.push("Player hoodie ("+$("phoodie").value+") — $55");
+  const pj=parseInt($("pjersey").value,10);if(pj)parts.push(pj+" parent jersey(s) — $"+(40*pj));
+  const ph=parseInt($("phood").value,10);if(ph)parts.push(ph+" parent hoodie(s) — $"+(55*ph));
+  $("summary").innerHTML="<b>"+daughter+"</b><br>• "+parts.join("<br>• ")+"<br><br><b>Total: $"+total+"</b>";
+  const note=encodeURIComponent("Madres spirit wear — "+daughter);
+  $("venmoBtn").href="https://venmo.com/Raoul-Apodaca?txn=pay&amount="+total+"&note="+note;
+  $("venmoBtn").textContent="Pay $"+total+" to Raoul on Venmo →";
+  $("orderCard").classList.add("hidden");
+  $("doneCard").classList.remove("hidden");
+  $("bar").classList.add("hidden");
+  window.scrollTo(0,0);
+});
+</script>
+</body>
+</html>
